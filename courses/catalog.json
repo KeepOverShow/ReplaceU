@@ -62,5 +62,13 @@
     "title": "Kubernetes 第一课：Pod 创建请求怎样找到处理入口",
     "summary": "从路由注册到请求进入创建处理器，区分启动时和请求时。",
     "diagram": "k8s-schedule-overview"
+  },
+  {
+    "part": "kubernetes",
+    "number": "02",
+    "slug": "kubernetes-02",
+    "title": "Kubernetes 第二课：请求信息、认证与授权",
+    "summary": "追踪 Pod 创建请求经过的请求信息、认证和授权过滤器。",
+    "diagram": "k8s-schedule-overview"
   }
 ]

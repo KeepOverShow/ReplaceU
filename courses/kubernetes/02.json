@@ -1,0 +1,10 @@
+{
+  "part": "kubernetes",
+  "number": "02",
+  "slug": "kubernetes-02",
+  "title": "Kubernetes 第二课：请求信息、认证与授权",
+  "summary": "追踪 Pod 创建请求经过的请求信息、认证和授权过滤器。",
+  "diagram": "k8s-schedule-overview",
+  "body": "",
+  "choices": []
+}
