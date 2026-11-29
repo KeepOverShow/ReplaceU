@@ -70,5 +70,13 @@
     "title": "Kubernetes 第二课：请求信息、认证与授权",
     "summary": "追踪 Pod 创建请求经过的请求信息、认证和授权过滤器。",
     "diagram": "k8s-schedule-overview"
+  },
+  {
+    "part": "kubernetes",
+    "number": "03",
+    "slug": "kubernetes-03",
+    "title": "Kubernetes 第三课：Pod 准入、校验与持久化",
+    "summary": "追踪对象解码、变更准入、创建策略、校验准入与底层存取。",
+    "diagram": "k8s-schedule-overview"
   }
 ]
