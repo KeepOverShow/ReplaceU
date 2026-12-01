@@ -58,6 +58,10 @@ def build():
    standalone=(ROOT/'courses/kubernetes/lessons/P1-3-Pod准入校验与持久化.html').read_text()
    (SITE/'lessons'/'P1-3-Pod准入校验与持久化.html').write_text(standalone)
    (SITE/'lessons'/(slug+'.html')).write_text(standalone)
+  elif slug=='kubernetes-04':
+   standalone=(ROOT/'courses/kubernetes/lessons/P1-4-调度器发现Pod.html').read_text()
+   (SITE/'lessons'/'P1-4-调度器发现Pod.html').write_text(standalone)
+   (SITE/'lessons'/(slug+'.html')).write_text(standalone)
   else:
    (SITE/'lessons'/(slug+'.html')).write_text(page(d['title'],body,script))
  for name in ['practice-flow','hami-runtime','hami-overview','koord-overview','hami-handoff','hami-pod-card','hami-device-protocol','hami-capacity-source','api-list-watch','device-list-and-watch','hami-scheduler-cycle','hami-scoring','kube-filter-values','hami-score-values','k8s-schedule-overview']:

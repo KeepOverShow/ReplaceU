@@ -1,0 +1,10 @@
+{
+  "part": "kubernetes",
+  "number": "04",
+  "slug": "kubernetes-04",
+  "title": "Kubernetes 第四课：调度器怎样发现待调度 Pod",
+  "summary": "追踪 Reflector、Informer 和调度事件过滤与入队。",
+  "diagram": "k8s-schedule-overview",
+  "body": "",
+  "choices": []
+}
