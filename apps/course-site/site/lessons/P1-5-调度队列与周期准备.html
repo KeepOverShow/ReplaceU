@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kubernetes 第五课：调度队列与周期准备</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#203339;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#123943;color:#fff;padding:16px}header a{color:#bcefe3}main{max-width:780px;margin:auto;padding:20px 18px 50px}h1{font-size:clamp(24px,5vw,30px);line-height:1.3}h2{font-size:19px;margin-top:28px}p{margin:9px 0}.box{background:#fff;border:1px solid #d9e3e3;border-radius:12px;padding:16px;margin:15px 0}.tip{border-left:4px solid #0b8171;background:#eaf5f2;padding:12px}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}pre{white-space:pre;overflow:auto;background:#102e3c;color:#daeff1;border-radius:9px;padding:14px;font-size:12px;line-height:1.6}p code{overflow-wrap:anywhere}button{padding:9px 14px;background:#087c6b;color:white;border:0;border-radius:7px;min-height:42px}label{display:block;padding:7px}output{display:block;color:#075e51;min-height:1.5em}a{color:#087b6b}svg{width:100%;height:auto}nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:#637a7d;font-size:13px}
+</style></head><body><header><a href="/course/catalog.html#kubernetes">← Kubernetes 专题目录</a></header><main><p class="muted">第一阶段 · 第 5 课 · Kubernetes v1.28.0 · 约 10–15 分钟</p><h1>Pod 入队后，如何开始一次调度？</h1><div class="box tip"><b>旅程坐标</b><p>第四课：调度器发现未分配 Pod → <b>本课：入队、出队和调度周期准备</b> → 第六课：PreFilter 与 Filter 如何筛选节点。</p></div><div class="box"><b>闭环问题</b><p>一个由当前调度器负责的 Pod 被发现后，如何进入队列、被取出并准备本轮调度？失败后去哪里等待？</p></div>
+<h2>一、先看完整过程</h2><p>假设第四课的 <code>default/nginx</code> 已通过事件过滤，且入队扩展点允许它进入活动队列；节点数量、时间及返回值均为模拟。</p><div class="box"><b>Graphify 源码关系与人工核对的运行路径</b><p>Graphify 分析调度器和队列源码；接口绑定、异步调度和失败分支的衔接依据源码核对。图仅展示本课路径。</p><svg viewBox="0 0 360 250" role="img" aria-label="Pod 入活动队列、出队、准备调度以及失败后等待"><g fill="none" stroke="#087c6b" stroke-width="2"><path d="M180 41v12m0 38v12m0 38v12m0 38v12"/></g><g fill="#eaf5f2" stroke="#087c6b"><rect x="30" y="3" width="300" height="38" rx="8"/><rect x="30" y="53" width="300" height="38" rx="8"/><rect x="30" y="103" width="300" height="38" rx="8"/><rect x="30" y="153" width="300" height="38" rx="8"/><rect x="30" y="203" width="300" height="38" rx="8"/></g><g text-anchor="middle" fill="#123943" font-size="14"><text x="180" y="27">发现 Pod，尝试加入 activeQ</text><text x="180" y="77">Pop：取出待调度 Pod</text><text x="180" y="127">选择 profile，准备周期状态</text><text x="180" y="177">更新节点快照并进入筛选</text><text x="180" y="227">失败时按条件重新排队</text></g></svg><details><summary>查看 Mermaid 图源</summary><pre>flowchart TD
+ A[Pod Add] --> B[activeQ Pop]
+ B --> C[选择 profile 准备 CycleState]
+ C --> D[更新快照 进入筛选]
+ D -->|失败| E[按条件重新排队]</pre></details></div>
+<h2>二、Add：新 Pod 先去哪里？</h2><p><b>源码：</b><code>pkg/scheduler/internal/queue/scheduling_queue.go:493–535</code>。</p><pre>pInfo := p.newQueuedPodInfo(pod)
+if added, err := p.addToActiveQ(logger, pInfo); !added {
+    return err
+}
+// 清理其他队列中可能存在的相同 Pod，更新指标
+p.cond.Broadcast()
+return nil</pre><p><code>newQueuedPodInfo</code> 将 Pod 包装成带调度信息的对象；<code>addToActiveQ</code> 尝试将其加入活动队列。若未加入就提前返回，不能仅凭 <code>err=nil</code> 推断已经入队。成功后广播条件变量，唤醒可能等待新任务的消费者。这里省略锁与清理逻辑。</p><div class="tip"><b>模拟断点：</b>假设扩展点允许，<code>added=true</code>、<code>err=nil</code>；nginx 成为 activeQ 的待调度项。activeQ 中可能还有其他 Pod，实际出队顺序受队列排序规则影响。</div>
+<h2>三、Pop：谁取出它？</h2><p><b>源码：</b><code>pkg/scheduler/scheduler.go:354, 396–406</code>；<code>pkg/scheduler/internal/queue/scheduling_queue.go:799–830</code>。</p><pre>// 初始化：sched.NextPod = podQueue.Pop
+// Run：循环调用 sched.scheduleOne
+for p.activeQ.Len() == 0 {
+    if p.closed { return nil, nil }
+    p.cond.Wait()
+}
+obj, err := p.activeQ.Pop()
+// 省略错误检查
+pInfo := obj.(*framework.QueuedPodInfo)
+pInfo.Attempts++
+p.schedulingCycle++
+return pInfo, nil</pre><p><code>scheduleOne</code> 通过 <code>NextPod</code> 调用队列的 <code>Pop</code>。队列为空时等待；关闭且为空时返回空值。成功取出后，Pod 的尝试次数和队列调度周期计数各加一，然后把 <code>QueuedPodInfo</code> 交给调度流程。</p><div class="tip"><b>模拟断点：</b>假设 nginx 位于队首，取出前 <code>Attempts=0</code>、<code>schedulingCycle=10</code>；成功返回后分别为 <code>1</code> 和 <code>11</code>，<code>err=nil</code>。这只是演示，实际值由队列状态决定。</div>
+<h2>四、准备本轮状态，交给节点筛选</h2><p><b>源码：</b><code>pkg/scheduler/schedule_one.go:67–107, 134–145, 371–383</code>。</p><pre>podInfo, err := sched.NextPod()
+// 处理 err 或 nil，省略
+fwk, err := sched.frameworkForPod(pod)
+// 处理 err 和 skipPodSchedule，省略
+state := framework.NewCycleState()
+podsToActivate := framework.NewPodsToActivate()
+state.Write(framework.PodsToActivateKey, podsToActivate)
+scheduleResult, assumedPodInfo, status :=
+    sched.schedulingCycle(ctx, state, fwk, podInfo, start, podsToActivate)</pre><p>取出后按 Pod 的调度器名称找到对应 framework；出错或需要跳过时本轮提前返回。<code>CycleState</code> 用于本次调度阶段的数据共享；<code>podsToActivate</code> 为插件记录需要激活的 Pod。之后进入 <code>schedulingCycle</code>，再调用 <code>SchedulePod</code>。</p><pre>// schedulePod，节选
+if err := sched.Cache.UpdateSnapshot(logger, sched.nodeInfoSnapshot); err != nil {
+    return result, err
+}
+if sched.nodeInfoSnapshot.NumNodes() == 0 {
+    return result, ErrNoNodesAvailable
+}
+feasibleNodes, diagnosis, err := sched.findNodesThatFitPod(ctx, fwk, state, pod)</pre><p>先更新调度缓存快照，再检查是否有节点，随后交给节点筛选。示例中 <code>logger</code> 是为易读而简写的上下文日志对象；源码实际传入 <code>klog.FromContext(ctx)</code>。快照更新失败或没有节点都不会进入正常筛选。筛选细节属于下一课。</p><div class="tip"><b>模拟断点：</b>假设 <code>frameworkForPod</code> 成功、<code>skipPodSchedule=false</code>、<code>UpdateSnapshot</code> 返回 <code>nil</code>，快照有 2 个节点，则下一步调用 <code>findNodesThatFitPod</code>；两个节点是否满足条件尚未判断。</div>
+<h2>五、失败后为什么不是无限立即重试？</h2><p><b>源码：</b><code>pkg/scheduler/internal/queue/scheduling_queue.go:666–717, 729–734, 745–765</code>；<code>pkg/scheduler/schedule_one.go:107–110</code>。</p><pre>// 关闭 SchedulingQueueHint 时的一个分支
+if p.moveRequestCycle &gt;= podSchedulingCycle {
+    p.podBackoffQ.Add(pInfo)
+} else {
+    p.unschedulablePods.addOrUpdate(pInfo)
+}</pre><p>调度失败后由失败处理路径决定是否重新入队。上面是<strong>未启用 SchedulingQueueHint</strong> 的简化分支：若调度期间已有相关移动请求，则进入 backoffQ；否则进入 unschedulablePods。开启该功能时还有基于事件的判断。后续相关事件、等待超时等可能触发移动；退避结束后，后台处理会尝试从 backoffQ 移回 activeQ。实际去向要结合失败原因、事件和配置判断。</p><p><b>边界：</b>本课的活动队列、退避队列和不可调度集合属于调度队列内部状态；它们与第四课的 Informer DeltaFIFO 是不同组件。成功进入调度周期，也不代表绑定已完成：源码在调度周期成功后另行启动异步绑定周期（<code>schedule_one.go:107–121</code>）。</p>
+<h2>六、检查理解</h2><div class="box"><p>1. 调度队列的 activeQ 为空且队列尚未关闭时，<code>Pop</code> 会怎样？</p><label><input type="radio" name="q1" value="a">等待条件通知，直到可继续处理</label><label><input type="radio" name="q1" value="b">立刻返回一个已绑定的 Pod</label><button onclick="check('q1','a','源码在 activeQ 为空且未关闭时调用条件变量 Wait。')">检查答案</button><output id="o-q1"></output><p>2. 已关闭 SchedulingQueueHint；Pod 本轮失败时没有收到满足条件的移动请求，简化分支将其放在哪里？</p><label><input type="radio" name="q2" value="a">放入 unschedulablePods 集合</label><label><input type="radio" name="q2" value="b">直接标记为已经完成绑定</label><button onclick="check('q2','a','该分支在 moveRequestCycle 小于 podSchedulingCycle 时放入 unschedulablePods。')">检查答案</button><output id="o-q2"></output></div><p><b>检查清单：</b>能解释 Add 的未入队分支、Pop 的阻塞和计数变化、快照在筛选前的作用，以及失败后为何需结合配置看去向。</p><p><b>源码追踪：</b>在 v1.28.0 源码根目录运行：</p><pre>rg -n 'func .*Add\(|func .*Pop\(|addUnschedulableWithoutQueueingHint' pkg/scheduler/internal/queue/scheduling_queue.go
+rg -n 'NextPod =|func .* Run\(' pkg/scheduler/scheduler.go
+rg -n 'scheduleOne|NewCycleState|UpdateSnapshot|findNodesThatFitPod' pkg/scheduler/schedule_one.go</pre><h2>跨课联系与下一课</h2><p>第四课的 Informer 将符合条件的事件交给调度队列；本课将出队 Pod 和节点快照交给筛选。下一课追踪 PreFilter 与 Filter。有疑问可随时向老师提问。</p><h2 id="glossary">术语表</h2><p><b>activeQ：</b>可被取出尝试调度的队列。<b>backoffQ：</b>等待退避结束的队列。<b>unschedulablePods：</b>等待重新激活的不可调度 Pod 集合。<b>CycleState：</b>一次调度中共享的数据容器。</p><nav><a href="kubernetes-04.html">← 第四课</a><a href="P1-课程目录.html">课程目录</a><span>下一课：准备中</span></nav></main><script>function check(n,a,t){let x=document.querySelector('input[name="'+n+'"]:checked');document.getElementById('o-'+n).textContent=x?(x.value===a?'正确。':'再想一想。')+t:'请选择一个答案。'}</script></body></html>

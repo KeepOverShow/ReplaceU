@@ -86,5 +86,13 @@
     "title": "Kubernetes 第四课：调度器怎样发现待调度 Pod",
     "summary": "追踪 Reflector、Informer 和调度事件过滤与入队。",
     "diagram": "k8s-schedule-overview"
+  },
+  {
+    "part": "kubernetes",
+    "number": "05",
+    "slug": "kubernetes-05",
+    "title": "Kubernetes 第五课：调度队列与周期准备",
+    "summary": "从 Pod 入队、出队到调度状态和节点快照。",
+    "diagram": "k8s-schedule-overview"
   }
 ]

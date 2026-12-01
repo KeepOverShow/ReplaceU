@@ -1,0 +1,10 @@
+{
+  "part": "kubernetes",
+  "number": "05",
+  "slug": "kubernetes-05",
+  "title": "Kubernetes 第五课：调度队列与周期准备",
+  "summary": "从 Pod 入队、出队到调度状态和节点快照。",
+  "diagram": "k8s-schedule-overview",
+  "body": "",
+  "choices": []
+}
