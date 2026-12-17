@@ -10,7 +10,7 @@
 <h2>一、启动期：把 Pod 能力准备好并挂到路由</h2><p>先问“服务器启动时拿什么去注册路由？”答案不是一个已经创建的 Pod，而是<strong>处理 Pod API 操作的资源实现</strong>。</p>
 <div class="step"><div class="stephead"><span class="num">1</span><div><h3>准备资源实现：建立资源名到实现的映射</h3></div></div><pre><code>podStorage, err := podstore.NewStorage(...)
 // 资源启用且无错误时
-storage[resource] = podStorage.Pod</code></pre><span class="src">源码：<a href="https://github.com/kubernetes/kubernetes/blob/v1.28.0/pkg/registry/core/rest/storage_core.go#L190">storage_core.go:190</a> · <a href="https://github.com/kubernetes/kubernetes/blob/v1.28.0/pkg/registry/core/rest/storage_core.go#L212-L227">:212–227</a></span><p><code>NewStorage</code> 准备 Pod REST 存储实现；启用 <code>pods</code> 资源后，将实现放进以资源名为键的映射。这里准备的是<strong>服务器端处理 Pod API 操作的能力</strong>，没有创建任何 Pod 实例。</p><div class="handoff"><b>交给下一步：</b><code>VersionedResourcesStorageMap</code> 中的 <code>pods → Pod REST 实现</code>。安装器据此判断有哪些 API 操作可以对外提供。</div></div>
+storage[resource] = podStorage.Pod</code></pre><span class="src">源码：<a href="https://github.com/kubernetes/kubernetes/blob/v1.28.0/pkg/registry/core/rest/storage_core.go#L190">storage_core.go:190</a> · <a href="https://github.com/kubernetes/kubernetes/blob/v1.28.0/pkg/registry/core/rest/storage_core.go#L212-L227">:212–227</a></span><p><code>NewStorage</code> 准备 Pod API 操作的服务端实现；启用 <code>pods</code> 资源后，将实现放进以资源名为键的映射。这里准备的是<strong>服务器端处理 Pod API 操作的能力</strong>，没有创建任何 Pod 实例。</p><div class="handoff"><b>交给下一步：</b><code>VersionedResourcesStorageMap</code> 中的 <code>pods → Pod API 操作实现</code>。安装器据此判断有哪些 API 操作可以对外提供。</div></div>
 <div class="step"><div class="stephead"><span class="num">2</span><div><h3>安装路由：为支持创建的资源注册 POST</h3></div></div><pre><code>for _, path := range paths {
     a.registerResourceHandlers(path, a.group.Storage[path], ws)
 }
