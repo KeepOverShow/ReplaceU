@@ -1,0 +1,9 @@
+{
+  "id": 152,
+  "title": "乘积最大子数组",
+  "description": "给定非空整数数组，找出乘积最大的非空连续子数组，返回该乘积。",
+  "signature": "func maxProduct(nums []int) int",
+  "template": "package main\n\nfunc maxProduct(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{2,3,-2,4},6},{[]int{-2,0,-1},0},{[]int{-2,3,-4},24}};for _,c:=range cases{if got:=maxProduct(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "[]int{2,3,-2,4} → 6"
+}

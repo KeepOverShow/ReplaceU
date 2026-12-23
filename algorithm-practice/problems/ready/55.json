@@ -1,0 +1,9 @@
+{
+  "id": 55,
+  "title": "跳跃游戏",
+  "description": "数组每一项表示在该位置最多向右跳跃的步数。从起点出发，判断能否到达最后一个位置。",
+  "signature": "func canJump(nums []int) bool",
+  "template": "package main\n\nfunc canJump(nums []int) bool {\n    return false\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w bool}{{[]int{2,3,1,1,4},true},{[]int{3,2,1,0,4},false},{[]int{0},true},{[]int{2,0,0},true}};for _,c:=range cases{if got:=canJump(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "[]int{2,3,1,1,4} → true"
+}

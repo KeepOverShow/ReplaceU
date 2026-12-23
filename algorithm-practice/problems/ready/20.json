@@ -1,0 +1,9 @@
+{
+  "id": 20,
+  "title": "有效的括号",
+  "description": "输入只包含三种括号的字符串。每个左括号必须由相同种类的右括号按正确顺序闭合；判断字符串是否符合规则。",
+  "signature": "func isValid(s string) bool",
+  "template": "package main\n\nfunc isValid(s string) bool {\n    return false\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){ cases:=[]struct{s string; want bool}{{\"()\",true},{\"()[]{}\",true},{\"(]\",false},{\"([])\",true},{\"([)]\",false},{\"\",true},{\"[\",false},{\"]\",false}};for _,c:=range cases{if got:=isValid(c.s);got!=c.want{t.Errorf(\"input %q got %v want %v\",c.s,got,c.want)}}}",
+  "example": "s=\"([])\" → true；s=\"([)]\" → false"
+}

@@ -1,0 +1,9 @@
+{
+  "id": 49,
+  "title": "字母异位词分组",
+  "description": "给定字符串数组，将由相同字母组成、各字母出现次数也相同的字符串分到同一组。返回所有分组；分组顺序和组内顺序不限。输入字符串仅含小写英文字母，也可能为空。",
+  "signature": "func groupAnagrams(strs []string) [][]string",
+  "template": "package main\n\nfunc groupAnagrams(strs []string) [][]string {\n    return nil\n}\n",
+  "example": "strs=[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"] → [[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]（顺序不限）",
+  "go_test": "package main\nimport (\"testing\"; \"sort\"; \"encoding/json\"; \"reflect\")\nfunc normalized(groups [][]string) []string {\n out:=make([]string,0,len(groups)); for _,group:=range groups {\n  copyGroup:=append([]string{},group...);sort.Strings(copyGroup);encoded,_:=json.Marshal(copyGroup);out=append(out,string(encoded))\n };sort.Strings(out);return out\n}\nfunc TestCases(t *testing.T) {\n cases:=[]struct{in []string;want [][]string}{\n  {[]string{\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"},[][]string{{\"eat\",\"tea\",\"ate\"},{\"tan\",\"nat\"},{\"bat\"}}},\n  {[]string{\"\"},[][]string{{\"\"}}},\n  {[]string{\"a\"},[][]string{{\"a\"}}},\n  {[]string{\"ab\",\"ba\",\"ab\",\"aab\",\"aba\",\"baa\"},[][]string{{\"ab\",\"ba\",\"ab\"},{\"aab\",\"aba\",\"baa\"}}},\n  {[]string{\"\",\"\",\"a\"},[][]string{{\"\",\"\"},{\"a\"}}},\n  {[]string{\"abb\",\"aab\",\"bba\",\"aba\"},[][]string{{\"abb\",\"bba\"},{\"aab\",\"aba\"}}},\n }\n for _,c:=range cases {got:=groupAnagrams(c.in);if !reflect.DeepEqual(normalized(got),normalized(c.want)){t.Errorf(\"input=%q, got=%q, want=%q\",c.in,got,c.want)}}\n}\n"
+}

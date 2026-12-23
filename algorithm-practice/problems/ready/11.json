@@ -1,0 +1,9 @@
+{
+  "id": 11,
+  "title": "盛最多水的容器",
+  "description": "给出每条竖线的高度。选择两条线，以它们之间的距离为宽度、较矮高度为高，求形成的最大面积。",
+  "signature": "func maxArea(height []int) int",
+  "template": "package main\n\nfunc maxArea(height []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{1,8,6,2,5,4,8,3,7},49},{[]int{1,1},1},{[]int{4,3,2,1,4},16},{[]int{1,2,1},2}};for _,c:=range cases{if got:=maxArea(c.a);got!=c.w{t.Errorf(\"height=%v got %d want %d\",c.a,got,c.w)}}}\n",
+  "example": "height=[1,8,6,2,5,4,8,3,7] → 49"
+}

@@ -1,0 +1,9 @@
+{
+  "id": 169,
+  "title": "多数元素",
+  "description": "给定非空整数数组，其中某个元素的出现次数严格超过数组长度的一半。找出这个元素。",
+  "signature": "func majorityElement(nums []int) int",
+  "template": "package main\n\nfunc majorityElement(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{3,2,3},3},{[]int{2,2,1,1,1,2,2},2},{[]int{1},1},{[]int{-1,-1,0},-1}};for _,c:=range cases{if got:=majorityElement(c.a);got!=c.w{t.Errorf(\"nums=%v got %d want %d\",c.a,got,c.w)}}}\n",
+  "example": "nums=[3,2,3] → 3"
+}

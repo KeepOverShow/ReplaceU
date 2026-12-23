@@ -1,0 +1,9 @@
+{
+  "id": 3,
+  "title": "无重复字符的最长子串",
+  "description": "给定字符串，求不含重复字符的最长连续子串长度。示例输入均为 ASCII 字符。",
+  "signature": "func lengthOfLongestSubstring(s string) int",
+  "template": "package main\n\nfunc lengthOfLongestSubstring(s string) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a string;w int}{{\"abcabcbb\",3},{\"bbbbb\",1},{\"pwwkew\",3},{\"\",0}};for _,c:=range cases{if got:=lengthOfLongestSubstring(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "\"abcabcbb\" → 3"
+}

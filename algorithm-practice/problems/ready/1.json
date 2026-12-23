@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "title": "两数之和",
+  "description": "给定整数数组 nums 与目标值 target，返回两个不同元素的下标，使两元素之和等于 target。每组输入恰有一组解，下标顺序不限。",
+  "signature": "func twoSum(nums []int, target int) []int",
+  "template": "package main\n\nfunc twoSum(nums []int, target int) []int {\n    return nil\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T) { cases := []struct{a []int; target int}{{[]int{2,7,11,15},9},{[]int{3,2,4},6},{[]int{3,3},6},{[]int{-3,4,3,90},0}}; for _,c := range cases { got:=twoSum(c.a,c.target); if len(got)!=2 || got[0]<0 || got[1]<0 || got[0]>=len(c.a) || got[1]>=len(c.a) || got[0]==got[1] || c.a[got[0]]+c.a[got[1]]!=c.target { t.Fatalf(\"nums=%v target=%d: got %v\", c.a,c.target,got) } } }",
+  "example": "nums=[2,7,11,15], target=9 → [0,1]（或 [1,0]）"
+}

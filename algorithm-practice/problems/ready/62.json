@@ -1,0 +1,9 @@
+{
+  "id": 62,
+  "title": "不同路径",
+  "description": "网格有 m 行 n 列，只能向右或向下走，返回从左上角到右下角的不同路径数。",
+  "signature": "func uniquePaths(m int, n int) int",
+  "template": "package main\n\nfunc uniquePaths(m int, n int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{m,n,w int}{{3,7,28},{3,2,3},{1,1,1},{1,10,1}};for _,c:=range cases{if got:=uniquePaths(c.m,c.n);got!=c.w{t.Errorf(\"got %v want %v\",got,c.w)}}}\n",
+  "example": "m=3, n=2 → 3"
+}

@@ -1,0 +1,9 @@
+{
+  "id": 121,
+  "title": "买卖股票的最佳时机",
+  "description": "数组第 i 项为第 i 天的股票价格。最多买入一次并在之后卖出一次，求最大利润；不交易时利润为零。",
+  "signature": "func maxProfit(prices []int) int",
+  "template": "package main\n\nfunc maxProfit(prices []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){ cases:=[]struct{a []int; want int}{{[]int{7,1,5,3,6,4},5},{[]int{7,6,4,3,1},0},{[]int{1},0},{[]int{2,4,1},2},{[]int{2,1,2,0,1},1}};for _,c:=range cases{if got:=maxProfit(c.a);got!=c.want{t.Errorf(\"prices %v got %v want %v\",c.a,got,c.want)}}}",
+  "example": "prices=[7,1,5,3,6,4] → 5"
+}

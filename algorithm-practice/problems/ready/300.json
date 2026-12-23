@@ -1,0 +1,9 @@
+{
+  "id": 300,
+  "title": "最长递增子序列",
+  "description": "给定整数数组，返回严格递增子序列的最大长度；子序列不要求连续。",
+  "signature": "func lengthOfLIS(nums []int) int",
+  "template": "package main\n\nfunc lengthOfLIS(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{10,9,2,5,3,7,101,18},4},{[]int{0,1,0,3,2,3},4},{[]int{7,7,7,7},1}};for _,c:=range cases{if got:=lengthOfLIS(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "[]int{10,9,2,5,3,7,101,18} → 4"
+}

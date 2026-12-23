@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+
+# Runtime state and credentials
+data/
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Local build and debug artifacts
+*.log
+*.tgz
+*.tar.gz

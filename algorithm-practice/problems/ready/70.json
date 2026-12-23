@@ -1,0 +1,9 @@
+{
+  "id": 70,
+  "title": "爬楼梯",
+  "description": "到达第 n 级台阶，每次可走 1 级或 2 级。给定正整数 n，返回不同走法的数量。",
+  "signature": "func climbStairs(n int) int",
+  "template": "package main\n\nfunc climbStairs(n int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){ cases:=[]struct{n,w int}{{1,1},{2,2},{3,3},{5,8},{10,89},{45,1836311903}};for _,c:=range cases{if got:=climbStairs(c.n);got!=c.w{t.Errorf(\"n=%d got %d want %d\",c.n,got,c.w)}}}",
+  "example": "n=3 → 3"
+}

@@ -1,0 +1,9 @@
+{
+  "id": 136,
+  "title": "只出现一次的数字",
+  "description": "非空整数数组中，恰有一个数字出现一次，其余数字均出现两次。返回只出现一次的数字。",
+  "signature": "func singleNumber(nums []int) int",
+  "template": "package main\n\nfunc singleNumber(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){ cases:=[]struct{a []int; want int}{{[]int{2,2,1},1},{[]int{4,1,2,1,2},4},{[]int{1},1},{[]int{-5,8,8},-5}};for _,c:=range cases{if got:=singleNumber(c.a);got!=c.want{t.Errorf(\"nums %v got %v want %v\",c.a,got,c.want)}}}",
+  "example": "nums=[4,1,2,1,2] → 4"
+}

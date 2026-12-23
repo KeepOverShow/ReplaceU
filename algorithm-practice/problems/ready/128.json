@@ -1,0 +1,9 @@
+{
+  "id": 128,
+  "title": "最长连续序列",
+  "description": "给定无序整数数组，求数值连续的最长序列长度；序列元素无需在数组中相邻。",
+  "signature": "func longestConsecutive(nums []int) int",
+  "template": "package main\n\nfunc longestConsecutive(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{100,4,200,1,3,2},4},{[]int{0,3,7,2,5,8,4,6,0,1},9},{[]int{},0}};for _,c:=range cases{if got:=longestConsecutive(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "[]int{100,4,200,1,3,2} → 4"
+}

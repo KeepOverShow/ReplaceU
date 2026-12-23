@@ -1,0 +1,9 @@
+{
+  "id": 198,
+  "title": "打家劫舍",
+  "description": "给定一排房屋中的金额。不能同时选择相邻房屋，求能取得的最大金额；可以不选择任何房屋。",
+  "signature": "func rob(nums []int) int",
+  "template": "package main\n\nfunc rob(nums []int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a []int;w int}{{[]int{1,2,3,1},4},{[]int{2,7,9,3,1},12},{[]int{2,1,1,2},4},{[]int{0},0}};for _,c:=range cases{if got:=rob(c.a);got!=c.w{t.Errorf(\"nums=%v got %d want %d\",c.a,got,c.w)}}}\n",
+  "example": "nums=[2,7,9,3,1] → 12"
+}

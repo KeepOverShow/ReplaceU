@@ -1,0 +1,9 @@
+{
+  "id": 279,
+  "title": "完全平方数",
+  "description": "给定正整数 n，将它表示为若干完全平方数之和，返回所需数量的最小值。",
+  "signature": "func numSquares(n int) int",
+  "template": "package main\n\nfunc numSquares(n int) int {\n    return 0\n}\n",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a int;w int}{{12,3},{13,2},{1,1},{4,1}};for _,c:=range cases{if got:=numSquares(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
+  "example": "12 → 3"
+}
