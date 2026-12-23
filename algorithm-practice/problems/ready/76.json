@@ -1,0 +1,12 @@
+{
+  "id": 76,
+  "title": "最小覆盖子串",
+  "description": "给定字符串 s 与目标字符串 t。返回 s 中最短的连续片段，使片段包含 t 中每个字符及其重复次数；若有多个最短答案，返回任意一个。不存在时返回空字符串。按字节处理 ASCII 输入。",
+  "signature": "func minWindow(s string, t string) string",
+  "template": "package main\n\nfunc minWindow(s string, t string) string {\n    return \"\"\n}\n",
+  "example": "s=\"ADOBECODEBANC\", t=\"ABC\" → \"BANC\"",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T) {\n cases:=[]struct{s,t,w string}{\n  {\"ADOBECODEBANC\",\"ABC\",\"BANC\"},\n  {\"a\",\"a\",\"a\"},\n  {\"a\",\"aa\",\"\"},\n  {\"aa\",\"aa\",\"aa\"},\n  {\"bba\",\"ab\",\"ba\"},\n  {\"\",\"a\",\"\"},\n  {\"abc\",\"\",\"\"},\n }\n for _,c:=range cases { if got:=minWindow(c.s,c.t); got!=c.w { t.Errorf(\"s=%q t=%q got=%q want=%q\",c.s,c.t,got,c.w) } }\n}\n",
+  "thought": "用频次表表示窗口里还缺多少目标字符。右端加入字符时，若该字符仍有缺额，就减少 missing；当 missing 为 0，窗口已经覆盖 t，便持续收缩左端，记录更短答案，直到再次缺字符。",
+  "solution_code": "func minWindow(s string, t string) string {\n    if len(t) == 0 || len(s) < len(t) {\n        return \"\"\n    }\n    need := make(map[byte]int)\n    for i := 0; i < len(t); i++ {\n        need[t[i]]++\n    }\n    missing, left := len(t), 0\n    bestLeft, bestLength := 0, len(s)+1\n    for right := 0; right < len(s); right++ {\n        if need[s[right]] > 0 {\n            missing--\n        }\n        need[s[right]]--\n        for missing == 0 {\n            if right-left+1 < bestLength {\n                bestLeft, bestLength = left, right-left+1\n            }\n            need[s[left]]++\n            if need[s[left]] > 0 {\n                missing++\n            }\n            left++\n        }\n    }\n    if bestLength > len(s) {\n        return \"\"\n    }\n    return s[bestLeft : bestLeft+bestLength]\n}",
+  "analysis": "need[c] 表示当前窗口相对目标串还差多少个字符；负数代表窗口里有多余字符。只有加入字符前 need[c]>0 时，missing 才减少。收缩时先归还左侧字符，若归还后 need[c]>0，说明窗口重新缺少它，必须停止收缩。记录最短区间的左右边界，最后统一切片。时间 O(|s|+|t|)，空间 O(字符种类)。"
+}

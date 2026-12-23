@@ -1,0 +1,12 @@
+{
+  "id": 437,
+  "title": "路径总和 III",
+  "description": "给定二叉树根节点 root 和目标值 targetSum，统计所有向下连续路径的数量，使路径节点值之和等于目标值。路径可从任意节点开始、在任意节点结束，但只能沿父节点到子节点方向前进。节点值可为负数，空树返回 0。",
+  "signature": "func pathSum(root *TreeNode, targetSum int) int",
+  "template": "package main\n\nfunc pathSum(root *TreeNode, targetSum int) int {\n    return 0\n}\n",
+  "example": "层序树 [10,5,-3,3,2,null,11,3,-2,null,1], targetSum=8 → 3",
+  "go_test": "package main\nimport \"testing\"\ntype TreeNode struct { Val int; Left,Right *TreeNode }\nfunc buildTree(vals []int) *TreeNode {\n if len(vals)==0 || vals[0]==-99999 { return nil }; nodes:=make([]*TreeNode,len(vals)); for i,v:=range vals { if v!=-99999 { nodes[i]=&TreeNode{Val:v} } }; for i,n:=range nodes { if n==nil {continue}; l:=2*i+1;r:=l+1;if l<len(nodes){n.Left=nodes[l]};if r<len(nodes){n.Right=nodes[r]} };return nodes[0]\n}\nfunc TestCases(t *testing.T) {\n cases:=[]struct{tree []int;target,w int}{\n  {[]int{10,5,-3,3,2,-99999,11,3,-2,-99999,1},8,3},\n  {[]int{5,4,8,11,-99999,13,4,7,2,-99999,-99999,5,1},22,3},\n  {[]int{-2,-3},-5,1},\n  {[]int{0},0,1},\n  {[]int{},0,0},\n }\n for _,c:=range cases { if got:=pathSum(buildTree(c.tree),c.target); got!=c.w { t.Errorf(\"tree=%v target=%d got=%d want=%d\",c.tree,c.target,got,c.w) } }\n}\n",
+  "thought": "从根到当前节点维护前缀和 sum。若之前某个祖先前缀和为 sum-targetSum，那么祖先之后到当前节点的路径和正好是目标值。DFS 进入节点时查询并登记前缀和，离开该分支时撤销登记，避免兄弟分支互相污染。",
+  "solution_code": "func pathSum(root *TreeNode, targetSum int) int {\n    prefixCount := map[int]int{0: 1}\n    var visit func(*TreeNode, int) int\n    visit = func(node *TreeNode, prefix int) int {\n        if node == nil {\n            return 0\n        }\n        prefix += node.Val\n        paths := prefixCount[prefix-targetSum]\n        prefixCount[prefix]++\n        paths += visit(node.Left, prefix)\n        paths += visit(node.Right, prefix)\n        prefixCount[prefix]--\n        return paths\n    }\n    return visit(root, 0)\n}",
+  "analysis": "prefixCount[0]=1 代表根节点之前的虚拟前缀，允许从根开始的路径被计数。每个节点先用当前前缀查询匹配的祖先数量，再把自己登记后递归子树。返回前执行 -- 回溯；否则左子树的前缀会错误影响右子树。树中每个节点访问一次，时间 O(n)，哈希表空间 O(h)，递归栈 O(h)，h 为树高。"
+}

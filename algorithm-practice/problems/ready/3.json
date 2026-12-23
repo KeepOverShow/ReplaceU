@@ -5,5 +5,8 @@
   "signature": "func lengthOfLongestSubstring(s string) int",
   "template": "package main\n\nfunc lengthOfLongestSubstring(s string) int {\n    return 0\n}\n",
   "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T){cases:=[]struct{a string;w int}{{\"abcabcbb\",3},{\"bbbbb\",1},{\"pwwkew\",3},{\"\",0}};for _,c:=range cases{if got:=lengthOfLongestSubstring(c.a);got!=c.w{t.Errorf(\"input %v got %v want %v\",c.a,got,c.w)}}}\n",
-  "example": "\"abcabcbb\" → 3"
+  "example": "\"abcabcbb\" → 3",
+  "thought": "维护一个不含重复字符的窗口 [left,right] 和字符最近出现位置表。右端逐字扩张；如果当前字符在窗口里出现过，就把 left 移到它上次出现位置的后一位。每一步都用窗口长度更新最大值。",
+  "solution_code": "func lengthOfLongestSubstring(s string) int {\n    last := make(map[byte]int)\n    left, best := 0, 0\n    for right := 0; right < len(s); right++ {\n        if pos, ok := last[s[right]]; ok && pos >= left {\n            left = pos + 1\n        }\n        last[s[right]] = right\n        if width := right - left + 1; width > best {\n            best = width\n        }\n    }\n    return best\n}",
+  "analysis": "last 记录字符最近一次出现的下标。判断 pos >= left 很关键：窗口左边界之前的旧位置不能让窗口倒退。每个字节最多进入、离开窗口一次；题目输入按 ASCII 字符处理。时间复杂度 O(n)，空间复杂度 O(字符集大小)。"
 }

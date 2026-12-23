@@ -17,6 +17,18 @@ class PracticeTests(unittest.TestCase):
             for key in ('description','signature','template','go_test','example'):
                 self.assertTrue(item.get(key), (item['id'],key))
 
+    def test_hash_lessons_include_foldable_answers(self):
+        ids={1,3,49,128,438,560,76,437,347,146}
+        for pid in ids:
+            item=server.READY[pid]
+            for key in ('thought','solution_code','analysis'):
+                self.assertTrue(item.get(key), (pid,key))
+        page=(server.ROOT/'static/index.html').read_text()
+        self.assertIn('id="thought-panel"',page)
+        self.assertIn('id="analysis-panel"',page)
+        self.assertIn("$('#thought-panel').open=false",page)
+        self.assertIn("$('#analysis-panel').open=false",page)
+
     def test_runner_enforces_container_isolation(self):
         calls=[]
         def create(cmd,**kw):calls.append(cmd);return FakeProcess(cmd,**kw)

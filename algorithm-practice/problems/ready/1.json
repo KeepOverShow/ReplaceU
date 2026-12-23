@@ -5,5 +5,8 @@
   "signature": "func twoSum(nums []int, target int) []int",
   "template": "package main\n\nfunc twoSum(nums []int, target int) []int {\n    return nil\n}\n",
   "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T) { cases := []struct{a []int; target int}{{[]int{2,7,11,15},9},{[]int{3,2,4},6},{[]int{3,3},6},{[]int{-3,4,3,90},0}}; for _,c := range cases { got:=twoSum(c.a,c.target); if len(got)!=2 || got[0]<0 || got[1]<0 || got[0]>=len(c.a) || got[1]>=len(c.a) || got[0]==got[1] || c.a[got[0]]+c.a[got[1]]!=c.target { t.Fatalf(\"nums=%v target=%d: got %v\", c.a,c.target,got) } } }",
-  "example": "nums=[2,7,11,15], target=9 → [0,1]（或 [1,0]）"
+  "example": "nums=[2,7,11,15], target=9 → [0,1]（或 [1,0]）",
+  "thought": "用一次从左到右的扫描解决。遍历到 nums[i] 时，先查表看 target-nums[i] 是否已经出现；若出现，当前下标与表中下标就是答案。查不到时再记录 nums[i]，这样同一个元素不会被重复使用。",
+  "solution_code": "func twoSum(nums []int, target int) []int {\n    seen := make(map[int]int, len(nums))\n    for i, value := range nums {\n        if j, ok := seen[target-value]; ok {\n            return []int{j, i}\n        }\n        seen[value] = i\n    }\n    return nil\n}",
+  "analysis": "map 保存“数值→最早看到的下标”。先查询补数再写入当前值，能正确处理两个相同数字，例如 [3,3]：第二个 3 才会找到第一个 3。题目保证有解，所以遍历结束的 nil 只是防御性返回。时间复杂度 O(n)，空间复杂度 O(n)。"
 }

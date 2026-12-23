@@ -1,0 +1,12 @@
+{
+  "id": 347,
+  "title": "前 K 个高频元素",
+  "description": "给定整数数组 nums 和有效范围内的 k，返回出现次数最高的 k 种不同数字，结果顺序不限。测试数据保证第 k 名处不存在频次并列，因此答案唯一。",
+  "signature": "func topKFrequent(nums []int, k int) []int",
+  "template": "package main\n\nfunc topKFrequent(nums []int, k int) []int {\n    return nil\n}\n",
+  "example": "nums=[1,1,1,2,2,3], k=2 → [1,2]（顺序不限）",
+  "go_test": "package main\nimport (\"testing\"; \"sort\"; \"reflect\")\nfunc TestCases(t *testing.T) {\n cases:=[]struct{a []int;k int;w []int}{\n  {[]int{1,1,1,2,2,3},2,[]int{1,2}},\n  {[]int{-1,-1,2,2,2,3},2,[]int{-1,2}},\n  {[]int{5},1,[]int{5}},\n  {[]int{4,4,4,7,7,8},1,[]int{4}},\n }\n for _,c:=range cases { got:=topKFrequent(c.a,c.k);sort.Ints(got);sort.Ints(c.w);if !reflect.DeepEqual(got,c.w){t.Errorf(\"nums=%v k=%d got=%v want=%v\",c.a,c.k,got,c.w)} }\n}\n",
+  "thought": "先统计每个数字出现次数，再按“频次→数字列表”放入桶。频次最大不超过数组长度；从高频桶向低频桶收集，直到拿到 k 个数字。",
+  "solution_code": "func topKFrequent(nums []int, k int) []int {\n    frequency := make(map[int]int)\n    for _, value := range nums {\n        frequency[value]++\n    }\n    buckets := make([][]int, len(nums)+1)\n    for value, count := range frequency {\n        buckets[count] = append(buckets[count], value)\n    }\n    result := make([]int, 0, k)\n    for count := len(buckets)-1; count > 0 && len(result) < k; count-- {\n        result = append(result, buckets[count]...)\n    }\n    return result[:k]\n}",
+  "analysis": "第一张 map 把输入压缩成每个不同数字的频次；桶下标就是频次。倒序扫描桶可以跳过排序过程。题设保证第 k 名处没有并列，因此切片到 k 不会遇到边界并列选择问题。统计与建桶均摊 O(n)，扫描桶 O(n)，空间 O(n)。"
+}

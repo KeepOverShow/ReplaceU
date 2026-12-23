@@ -1,0 +1,12 @@
+{
+  "id": 560,
+  "title": "和为 K 的子数组",
+  "description": "给定整数数组 nums 和整数 k，统计连续且非空的子数组中，元素和恰好等于 k 的数量。元素可能为负数或 0，不能依赖滑动窗口的单调性。",
+  "signature": "func subarraySum(nums []int, k int) int",
+  "template": "package main\n\nfunc subarraySum(nums []int, k int) int {\n    return 0\n}\n",
+  "example": "nums=[1,1,1], k=2 → 2；nums=[1,-1,0], k=0 → 3",
+  "go_test": "package main\nimport \"testing\"\nfunc TestCases(t *testing.T) {\n cases:=[]struct{a []int;k,w int}{\n  {[]int{1,1,1},2,2},\n  {[]int{1,2,3},3,2},\n  {[]int{1,-1,0},0,3},\n  {[]int{0,0,0},0,6},\n  {[]int{-1,-1,1},0,1},\n  {[]int{},0,0},\n }\n for _,c:=range cases { if got:=subarraySum(c.a,c.k); got!=c.w { t.Errorf(\"nums=%v k=%d got=%d want=%d\",c.a,c.k,got,c.w) } }\n}\n",
+  "thought": "设 prefix[i] 为从数组开头到当前位置的累计和。区间 (j,i] 的和为 k 等价于 prefix[j]=prefix[i]-k。遍历时用哈希表统计已出现的前缀和频次，每次先累计匹配数量，再登记当前前缀和。",
+  "solution_code": "func subarraySum(nums []int, k int) int {\n    count := map[int]int{0: 1}\n    prefix, answer := 0, 0\n    for _, value := range nums {\n        prefix += value\n        answer += count[prefix-k]\n        count[prefix]++\n    }\n    return answer\n}",
+  "analysis": "初始 count[0]=1 表示“尚未取任何元素”的前缀和为 0，因此从数组下标 0 开始的答案也能被统计。必须先查询 prefix-k 再把当前 prefix 加入表，避免把空区间算进去。频次而不是布尔值很重要，因为相同前缀和可能出现多次。时间 O(n)，空间 O(n)。"
+}
